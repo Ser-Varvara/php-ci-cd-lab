@@ -1,26 +1,39 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Models;
 
-use App\Interfaces\ExportableInterface;
-use App\Traits\JsonExportTrait;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
-class Book extends AbstractEntity implements ExportableInterface
+class Book extends Model
 {
-    use JsonExportTrait;
+    use HasFactory;
 
-    public function __construct(
-        string $id,
-        string $createdAt,
-        private string $title
-    ) {
-        parent::__construct($id, $createdAt);
+    protected $fillable = [
+        'title',
+        'isbn',
+        'year',
+        'description',
+        'category_id',
+    ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
     }
 
-    public function getDetails(): string
+    public function authors()
     {
-        return "Book: {$this->title}, ID: {$this->id}";
+        return $this->belongsToMany(Author::class);
+    }
+
+    public function copies()
+    {
+        return $this->hasMany(BookCopy::class);
+    }
+
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class);
     }
 }

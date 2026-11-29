@@ -15,11 +15,14 @@ Route::get('/health', fn () => response()->json([
 
 Route::prefix('books')->name('books.')->group(function () {
     Route::get('/', [BookController::class, 'index'])->name('index');
+
     Route::post('/', [BookController::class, 'store'])
         ->middleware('book.access')
         ->name('store');
-    Route::get('/{id}', [BookController::class, 'show'])
-        ->whereNumber('id')->name('show');
+
+    Route::get('/{book}', [BookController::class, 'show'])
+        ->whereNumber('book')
+        ->name('show');
 });
 
 Route::get('/loans', [LoanController::class, 'index'])->name('loans.index');
