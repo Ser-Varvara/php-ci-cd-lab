@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Loan;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class LoanController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request)
     {
-        $loans = Loan::with(['user', 'bookCopy.book'])->get();
+        if ($request->expectsJson()) {
+            $loans = Loan::with(['user', 'bookCopy.book'])->get();
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $loans,
-        ], 200);
+            return response()->json([
+                'status' => 'success',
+                'data' => $loans,
+            ], 200);
+        }
+
+        return app(LibraryController::class)->index('loans');
     }
 }
