@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\BookResource;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\Category;
+use App\Services\BookService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,18 +17,33 @@ use Illuminate\View\View;
 
 class BookController extends Controller
 {
+    public function __construct(
+        private readonly BookService $bookService
+    ) {}
+
     public function index(Request $request): View|JsonResponse
     {
-        $books = Book::with(['category', 'authors'])->get();
+        $categoryId = $request->filled('category_id')
+            ? $request->integer('category_id')
+            : null;
 
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
-                'data' => $books,
-            ], 200);
+                'data' => BookResource::collection(
+                    $this->bookService->getBooks($categoryId)
+                ),
+            ]);
         }
 
-        return view('books.index', compact('books'));
+        $books = $this->bookService
+            ->getPaginatedList($categoryId)
+            ->withPath('/books')
+            ->withQueryString();
+
+        $categories = Category::all();
+
+        return view('books.index', compact('books', 'categories'));
     }
 
     public function store(Request $request): JsonResponse
@@ -42,26 +59,24 @@ class BookController extends Controller
         $validated['year'] = $validated['publicationYear'];
         unset($validated['publicationYear']);
 
-        $book = Book::create($validated);
+        $book = $this->bookService->createBook($validated);
 
         return response()->json([
             'status' => 'created',
-            'data' => $book,
+            'data' => new BookResource($book),
         ], 201);
     }
 
     public function show(Request $request, Book $book): View|JsonResponse
     {
-        $book->load(['category', 'authors']);
+        $book->load(['category', 'authors', 'copies']);
 
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
-                'data' => $book,
-            ], 200);
+                'data' => new BookResource($book),
+            ]);
         }
-
-        $book->load('copies');
 
         return view('books.show', compact('book'));
     }
@@ -89,11 +104,7 @@ class BookController extends Controller
             'authors.*' => ['exists:authors,id'],
         ]);
 
-        $authors = $validated['authors'];
-        unset($validated['authors']);
-
-        $book = Book::create($validated);
-        $book->authors()->sync($authors);
+        $this->bookService->createBook($validated);
 
         return redirect()->route('books.index')
             ->with('success', 'Книгу успішно додано!');
@@ -121,11 +132,7 @@ class BookController extends Controller
             'authors.*' => ['exists:authors,id'],
         ]);
 
-        $authors = $validated['authors'];
-        unset($validated['authors']);
-
-        $book->update($validated);
-        $book->authors()->sync($authors);
+        $this->bookService->updateBook($book, $validated);
 
         return redirect()->route('books.index')
             ->with('success', 'Книгу успішно оновлено!');
@@ -133,13 +140,10 @@ class BookController extends Controller
 
     public function destroy(Book $book): RedirectResponse
     {
-        if ($book->copies()->exists() || $book->reservations()->exists()) {
+        if (! $this->bookService->deleteBook($book)) {
             return redirect()->route('books.index')
                 ->with('error', 'Неможливо видалити книгу зі зв’язаними записами!');
         }
-
-        $book->authors()->detach();
-        $book->delete();
 
         return redirect()->route('books.index')
             ->with('success', 'Книгу успішно видалено!');

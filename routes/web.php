@@ -1,49 +1,28 @@
 <?php
 
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\LoanController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
 
-Route::get('/health', fn () => response()->json([
-    'status' => 'OK',
-    'timestamp' => now(),
-]));
+Route::get('/health', HealthCheckController::class)
+    ->name('health');
 
-Route::prefix('books')->name('books.')->group(function () {
-    Route::get('/', [BookController::class, 'index'])
-        ->name('index');
+Route::post('/books', [BookController::class, 'store'])
+    ->middleware('book.access')
+    ->name('books.store');
 
-    Route::post('/', [BookController::class, 'store'])
-        ->middleware('book.access')
-        ->name('store');
+Route::post('/books/create', [BookController::class, 'storeForm'])
+    ->name('books.storeForm');
 
-    Route::get('/create', [BookController::class, 'create'])
-        ->name('create');
+Route::resource('books', BookController::class)
+    ->except(['store']);
 
-    Route::post('/create', [BookController::class, 'storeForm'])
-        ->name('storeForm');
-
-    Route::get('/{book}/edit', [BookController::class, 'edit'])
-        ->whereNumber('book')
-        ->name('edit');
-
-    Route::put('/{book}', [BookController::class, 'update'])
-        ->whereNumber('book')
-        ->name('update');
-
-    Route::delete('/{book}', [BookController::class, 'destroy'])
-        ->whereNumber('book')
-        ->name('destroy');
-
-    Route::get('/{book}', [BookController::class, 'show'])
-        ->whereNumber('book')
-        ->name('show');
-});
-
-Route::get('/loans', [LoanController::class, 'index'])->name('loans.index');
+Route::get('/loans', [LoanController::class, 'index'])
+    ->name('loans.index');
 
 Route::prefix('{entity}')
     ->where([
