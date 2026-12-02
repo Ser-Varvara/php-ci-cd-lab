@@ -1,6 +1,9 @@
-
 @foreach ($fields as $name => $label)
-
+    @if ($entity === 'reservations'
+        && auth()->user()?->role === 'reader'
+        && in_array($name, ['user_id', 'reservation_date', 'status']))
+        @continue
+    @endif
     @if (isset($options[$name]))
         <div class="mb-3">
             <label class="form-label">{{ $label }}</label>

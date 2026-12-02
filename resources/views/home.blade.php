@@ -1,8 +1,6 @@
-@extends('layouts.app')
 
-@section('title', 'Головна сторінка')
+<x-layout title="Головна сторінка">
 
-@section('content')
     <h1 class="mb-3">Автоматизована бібліотечна система</h1>
 
     <p class="text-muted">
@@ -33,4 +31,5 @@
             </div>
         @endforeach
     </div>
-@endsection
+
+</x-layout>

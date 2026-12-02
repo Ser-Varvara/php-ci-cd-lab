@@ -5,9 +5,12 @@
 @section('content')
 <h1 class="mb-4">Каталог книг</h1>
 
-<a href="{{ route('books.create') }}" class="btn btn-success mb-3">
-    Додати книгу
-</a>
+@can('create', \App\Models\Book::class)
+    <a href="{{ route('books.create') }}" class="btn btn-success mb-3">
+        Додати книгу
+    </a>
+@endcan
+@include('books._filters')
 
 <div class="table-responsive">
     <table class="table table-bordered table-striped">
@@ -40,19 +43,25 @@
                         <a href="{{ route('books.show', $book) }}"
                            class="btn btn-primary btn-sm">Переглянути</a>
 
-                        <a href="{{ route('books.edit', $book) }}"
-                           class="btn btn-warning btn-sm">Редагувати</a>
+                        @can('update', $book)
+                            <a href="{{ route('books.edit', $book->id) }}"
+                            class="btn btn-warning btn-sm">
+                                Редагувати
+                            </a>
+                        @endcan
 
-                        <form method="POST"
-                              action="{{ route('books.destroy', $book) }}"
-                              class="d-inline"
-                              onsubmit="return confirm('Видалити книгу?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-danger btn-sm">
-                                Видалити
-                            </button>
-                        </form>
+                        @can('delete', $book)
+                            <form method="POST"
+                                action="{{ route('books.destroy', $book) }}"
+                                class="d-inline"
+                                onsubmit="return confirm('Видалити книгу?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-danger btn-sm">
+                                    Видалити
+                                </button>
+                            </form>
+                        @endcan
                     </td>
                 </tr>
             @empty
@@ -63,4 +72,6 @@
         </tbody>
     </table>
 </div>
+
+{{ $books->links('pagination::bootstrap-5') }}
 @endsection

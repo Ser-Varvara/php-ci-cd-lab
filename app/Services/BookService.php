@@ -20,10 +20,16 @@ class BookService
 
     public function getPaginatedList(
         ?int $categoryId = null,
-        int $perPage = 5
+        int $perPage = 5,
+        ?string $title = null,
+        ?int $authorId = null,
+        ?int $year = null
     ): LengthAwarePaginator {
         return Book::with(['category', 'authors'])
             ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
+            ->when($title, fn ($query) => $query->where('title', 'like', '%'.$title.'%'))
+            ->when($authorId, fn ($query) => $query->whereHas('authors', fn ($q) => $q->where('authors.id', $authorId)))
+            ->when($year, fn ($query) => $query->where('year', $year))
             ->orderBy('id')
             ->paginate($perPage);
     }

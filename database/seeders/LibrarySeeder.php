@@ -19,8 +19,30 @@ class LibrarySeeder extends Seeder
         $authors = Author::factory(10)->create();
         $users = User::factory(10)->create();
 
+        $librarian = User::factory()->create([
+            'name' => 'Бібліотекар 1',
+            'email' => 'librarian@example.com',
+            'role' => 'librarian',
+            'password' => 'password123',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Бібліотекар 2',
+            'email' => 'librarian2@example.com',
+            'role' => 'librarian',
+            'password' => 'password123',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Адміністратор',
+            'email' => 'admin@example.com',
+            'role' => 'admin',
+            'password' => 'password123',
+        ]);
+
         $books = Book::factory(20)->create([
             'category_id' => fn () => $categories->random()->id,
+            'user_id' => $librarian->id,
         ]);
 
         foreach ($books as $book) {

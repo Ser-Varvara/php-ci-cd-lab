@@ -16,11 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'book.access' => CheckLibrarianAccess::class,
         ]);
-
-        $middleware->validateCsrfTokens(except: [
-            'books',
-        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->shouldRenderJsonWhen(
+            fn ($request, $e) => $request->is('api/*') || $request->expectsJson()
+        );
     })->create();

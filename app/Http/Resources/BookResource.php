@@ -17,9 +17,29 @@ class BookResource extends JsonResource
             'isbn' => $this->isbn,
             'year' => $this->year,
             'description' => $this->description,
-            'category' => $this->whenLoaded('category'),
-            'authors' => $this->whenLoaded('authors'),
-            'copies' => $this->whenLoaded('copies'),
+            'owner_id' => $this->user_id,
+
+            'category' => $this->whenLoaded('category', fn () => [
+                'id' => $this->category->id,
+                'name' => $this->category->name,
+            ]),
+
+            'authors' => $this->whenLoaded('authors', fn () => $this->authors->map(fn ($author) => [
+                'id' => $author->id,
+                'first_name' => $author->first_name,
+                'last_name' => $author->last_name,
+            ])
+            ),
+
+            'copies' => $this->whenLoaded('copies', fn () => $this->copies->map(fn ($copy) => [
+                'id' => $copy->id,
+                'inventory_number' => $copy->inventory_number,
+                'status' => $copy->status,
+                'location' => $copy->location,
+            ])
+            ),
+
+            'created_at' => $this->created_at?->toISOString(),
         ];
     }
 }

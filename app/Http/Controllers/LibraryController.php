@@ -15,6 +15,19 @@ use Illuminate\Validation\Rule;
 
 class LibraryController extends Controller
 {
+    private function checkAccess(string $entity, bool $write = false): void
+    {
+        $this->authorize(
+            $write ? 'library.manage' : 'library.viewAny',
+            [$entity]
+        );
+    }
+
+    private function checkOwner(string $entity, $item): void
+    {
+        $this->authorize('library.view', [$entity, $item]);
+    }
+
     private function config(string $entity): array
     {
         return match ($entity) {
@@ -73,7 +86,11 @@ class LibraryController extends Controller
     {
         return [
             'book_id' => Book::pluck('title', 'id'),
-            'user_id' => User::pluck('name', 'id'),
+            'user_id' => match (auth()->user()?->role) {
+                'admin', 'librarian' => User::pluck('name', 'id'),
+                'reader' => User::whereKey(auth()->id())->pluck('name', 'id'),
+                default => collect(),
+            },
             'book_copy_id' => BookCopy::pluck('inventory_number', 'id'),
             'role' => [
                 'reader' => 'Читач',
@@ -145,9 +162,21 @@ class LibraryController extends Controller
 
     public function index(string $entity)
     {
+        $this->checkAccess($entity);
         [$model, $title, $fields] = $this->config($entity);
 
-        $items = $model::all();
+        $query = $model::query();
+
+        if (auth()->user()?->role === 'reader'
+            && in_array($entity, ['loans', 'reservations'], true)) {
+            $query->where('user_id', auth()->id());
+        }
+
+        $items = $query->orderBy('id')
+            ->paginate(5)
+            ->withPath('/'.$entity)
+            ->withQueryString();
+
         $options = $this->options($entity);
 
         return view('library.index', compact(
@@ -157,18 +186,32 @@ class LibraryController extends Controller
 
     public function show(string $entity, int $id)
     {
+        $this->checkAccess($entity);
         [$model, $title, $fields] = $this->config($entity);
 
         $item = $model::findOrFail($id);
+        $this->checkOwner($entity, $item);
         $options = $this->options($entity);
 
+        $books = null;
+
+        if ($entity === 'categories') {
+            $books = $item->books()
+                ->with('authors')
+                ->orderBy('id')
+                ->paginate(5)
+                ->withPath('/categories/'.$id)
+                ->withQueryString();
+        }
+
         return view('library.show', compact(
-            'entity', 'title', 'fields', 'item', 'options'
+            'entity', 'title', 'fields', 'item', 'options', 'books'
         ));
     }
 
     public function create(string $entity)
     {
+        $this->authorize('library.create', [$entity]);
         [$model, $title, $fields] = $this->config($entity);
 
         $item = new $model;
@@ -181,11 +224,38 @@ class LibraryController extends Controller
 
     public function store(Request $request, string $entity)
     {
+        $this->authorize('library.create', [$entity]);
+
         [$model] = $this->config($entity);
 
-        $model::create(
-            $request->validate($this->rules($entity))
-        );
+        if ($entity === 'reservations' && auth()->user()?->role === 'reader') {
+            $request->merge([
+                'user_id' => auth()->id(),
+                'reservation_date' => now()->toDateString(),
+                'status' => 'pending',
+            ]);
+
+            $data = $request->validate($this->rules($entity));
+
+            $book = Book::findOrFail($data['book_id']);
+
+            if (! $book->copies()->where('status', 'available')->exists()) {
+                return back()->with('error', 'Немає доступних примірників!');
+            }
+
+            if (Reservation::where('user_id', auth()->id())
+                ->where('book_id', $book->id)
+                ->whereIn('status', ['pending', 'confirmed'])
+                ->exists()) {
+                return back()->with('error', 'Книга вже заброньована вами!');
+            }
+
+            $model::create($data);
+        } else {
+            $model::create(
+                $request->validate($this->rules($entity))
+            );
+        }
 
         return redirect('/'.$entity)
             ->with('success', 'Запис успішно додано!');
@@ -193,6 +263,7 @@ class LibraryController extends Controller
 
     public function edit(string $entity, int $id)
     {
+        $this->checkAccess($entity, true);
         [$model, $title, $fields] = $this->config($entity);
 
         $item = $model::findOrFail($id);
@@ -205,6 +276,7 @@ class LibraryController extends Controller
 
     public function update(Request $request, string $entity, int $id)
     {
+        $this->checkAccess($entity, true);
         [$model] = $this->config($entity);
 
         $item = $model::findOrFail($id);
@@ -222,6 +294,7 @@ class LibraryController extends Controller
 
     public function destroy(string $entity, int $id)
     {
+        $this->checkAccess($entity, true);
         [$model] = $this->config($entity);
 
         $item = $model::findOrFail($id);

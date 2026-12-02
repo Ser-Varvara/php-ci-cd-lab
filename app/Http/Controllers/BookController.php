@@ -37,17 +37,28 @@ class BookController extends Controller
         }
 
         $books = $this->bookService
-            ->getPaginatedList($categoryId)
+            ->getPaginatedList(
+                categoryId: $categoryId,
+                title: $request->input('title'),
+                authorId: $request->filled('author_id')
+                    ? $request->integer('author_id') : null,
+                year: $request->filled('year')
+                    ? $request->integer('year') : null
+            )
             ->withPath('/books')
             ->withQueryString();
 
         $categories = Category::all();
+        $authors = Author::all();
 
-        return view('books.index', compact('books', 'categories'));
+        return view('books.index', compact(
+            'books', 'categories', 'authors'
+        ));
     }
 
     public function store(Request $request): JsonResponse
     {
+        $this->authorize('create', Book::class);
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'isbn' => ['required', 'string', 'unique:books,isbn'],
@@ -58,6 +69,8 @@ class BookController extends Controller
 
         $validated['year'] = $validated['publicationYear'];
         unset($validated['publicationYear']);
+
+        $validated['user_id'] = auth()->id();
 
         $book = $this->bookService->createBook($validated);
 
@@ -83,6 +96,7 @@ class BookController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Book::class);
         $categories = Category::all();
         $authors = Author::all();
         $book = new Book;
@@ -94,6 +108,7 @@ class BookController extends Controller
 
     public function storeForm(Request $request): RedirectResponse
     {
+        $this->authorize('create', Book::class);
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'isbn' => ['required', 'string', 'unique:books,isbn'],
@@ -104,6 +119,8 @@ class BookController extends Controller
             'authors.*' => ['exists:authors,id'],
         ]);
 
+        $validated['user_id'] = auth()->id();
+
         $this->bookService->createBook($validated);
 
         return redirect()->route('books.index')
@@ -112,6 +129,7 @@ class BookController extends Controller
 
     public function edit(Book $book): View
     {
+        $this->authorize('update', $book);
         $categories = Category::all();
         $authors = Author::all();
 
@@ -122,6 +140,7 @@ class BookController extends Controller
 
     public function update(Request $request, Book $book): RedirectResponse
     {
+        $this->authorize('update', $book);
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'isbn' => ['required', 'string', Rule::unique('books')->ignore($book->id)],
@@ -140,6 +159,7 @@ class BookController extends Controller
 
     public function destroy(Book $book): RedirectResponse
     {
+        $this->authorize('delete', $book);
         if (! $this->bookService->deleteBook($book)) {
             return redirect()->route('books.index')
                 ->with('error', 'Неможливо видалити книгу зі зв’язаними записами!');
