@@ -1,0 +1,1749 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Автоматизована бібліотечна система",
+        "description": "REST API. Лабораторна робота №8. Варіант 13.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api/v1",
+            "description": "Сервер розробки"
+        }
+    ],
+    "paths": {
+        "/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Реєстрація читача",
+                "operationId": "e6d1fcf1feab4f92eacb72353c6dfbcd",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Test Reader"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "reader-api@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Успішна операція"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                }
+            }
+        },
+        "/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Вхід та отримання токена",
+                "operationId": "72bf786ad8ff53c7391309c836350a8d",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "librarian@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                }
+            }
+        },
+        "/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Вихід із системи",
+                "operationId": "5660f1ae61b95f0283dfc205d5ffdad5",
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/books": {
+            "get": {
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Переглянути список",
+                "operationId": "d92fbc96f6052e2c0474820fc15efefa",
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Створити запис",
+                "operationId": "9a7e3f6ed7dfd0850ef405569225ce79",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Тестова книга Swagger"
+                                    },
+                                    "isbn": {
+                                        "type": "string",
+                                        "example": "LAB8-SWAGGER-001"
+                                    },
+                                    "year": {
+                                        "type": "integer",
+                                        "example": 2026
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Опис книги"
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "authors": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "title",
+                                    "isbn",
+                                    "year",
+                                    "description",
+                                    "category_id",
+                                    "authors"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/books/{id}": {
+            "get": {
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Переглянути запис",
+                "operationId": "af9ebb6f2a13938b8c24dbc81a2f5a17",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Оновити запис",
+                "operationId": "b54db1c27260ba14f324f26b2beaaac2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Тестова книга Swagger"
+                                    },
+                                    "isbn": {
+                                        "type": "string",
+                                        "example": "LAB8-SWAGGER-001"
+                                    },
+                                    "year": {
+                                        "type": "integer",
+                                        "example": 2026
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Опис книги"
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "authors": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "title",
+                                    "isbn",
+                                    "year",
+                                    "description",
+                                    "category_id",
+                                    "authors"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Books"
+                ],
+                "summary": "Видалити запис",
+                "operationId": "ead2a47980bc49175c934df3c86980e1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    },
+                    "409": {
+                        "description": "Конфлікт даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/authors": {
+            "get": {
+                "tags": [
+                    "Authors"
+                ],
+                "summary": "Переглянути список",
+                "operationId": "7dc2f500683d5d0ed632cabbec599b63",
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Authors"
+                ],
+                "summary": "Створити запис",
+                "operationId": "22fe192027409458fea21968b74dcd8b",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "first_name": {
+                                        "type": "string",
+                                        "example": "Іван"
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "example": "Франко"
+                                    },
+                                    "biography": {
+                                        "type": "string",
+                                        "example": "Український письменник"
+                                    },
+                                    "birth_date": {
+                                        "type": "string",
+                                        "example": "1856-08-27"
+                                    }
+                                },
+                                "required": [
+                                    "first_name",
+                                    "last_name"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/categories": {
+            "get": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Переглянути список",
+                "operationId": "d5278cb65bd81d8b62a859e06c428afd",
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Створити запис",
+                "operationId": "b6596ebfde22f359832ceaa070979de5",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Художня література"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Опис категорії"
+                                    }
+                                },
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/book-copies": {
+            "get": {
+                "tags": [
+                    "BookCopies"
+                ],
+                "summary": "Переглянути список",
+                "operationId": "52c31ed9c5eef10421306c3fe30f4cd1",
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "BookCopies"
+                ],
+                "summary": "Створити запис",
+                "operationId": "ca65e7d7cc11b5d5158f1d33668c9df8",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "book_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "inventory_number": {
+                                        "type": "string",
+                                        "example": "SW-001"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "available"
+                                    },
+                                    "location": {
+                                        "type": "string",
+                                        "example": "Полиця 1"
+                                    }
+                                },
+                                "required": [
+                                    "book_id",
+                                    "inventory_number",
+                                    "status",
+                                    "location"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/users": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Переглянути список",
+                "operationId": "75df0d4026eb62aead84fc1a53baf94f",
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Створити запис",
+                "operationId": "d57e6f126a210d93b8ffa640e3b60e3f",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Test User"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "test-swagger@example.com"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "reader"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "role",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/loans": {
+            "get": {
+                "tags": [
+                    "Loans"
+                ],
+                "summary": "Переглянути список",
+                "operationId": "f94f475c1ef82e0bbf900eb8ec15eb01",
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Loans"
+                ],
+                "summary": "Створити запис",
+                "operationId": "e04e7ef421b45fb17099c9c28f2f5179",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "user_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "book_copy_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "loan_date": {
+                                        "type": "string",
+                                        "example": "2026-12-02"
+                                    },
+                                    "due_date": {
+                                        "type": "string",
+                                        "example": "2026-12-16"
+                                    }
+                                },
+                                "required": [
+                                    "user_id",
+                                    "book_copy_id",
+                                    "loan_date",
+                                    "due_date"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/reservations": {
+            "get": {
+                "tags": [
+                    "Reservations"
+                ],
+                "summary": "Переглянути список",
+                "operationId": "5f305c222ca719cd6a67a826f7aaae73",
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Reservations"
+                ],
+                "summary": "Створити запис",
+                "operationId": "904893faf7c90a7da4709714afe84fb6",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "book_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "user_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "reservation_date": {
+                                        "type": "string",
+                                        "example": "2026-12-02"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "pending"
+                                    }
+                                },
+                                "required": [
+                                    "book_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    },
+                    "409": {
+                        "description": "Конфлікт даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/authors/{id}": {
+            "get": {
+                "tags": [
+                    "Authors"
+                ],
+                "summary": "Переглянути запис",
+                "operationId": "3797f44d1b38c4401b03464edb4585e5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Authors"
+                ],
+                "summary": "Оновити запис",
+                "operationId": "e69f2e8248a6136d4df83376cf13a52b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "first_name": {
+                                        "type": "string",
+                                        "example": "Іван"
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "example": "Франко"
+                                    },
+                                    "biography": {
+                                        "type": "string",
+                                        "example": "Український письменник"
+                                    },
+                                    "birth_date": {
+                                        "type": "string",
+                                        "example": "1856-08-27"
+                                    }
+                                },
+                                "required": [
+                                    "first_name",
+                                    "last_name"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Authors"
+                ],
+                "summary": "Видалити запис",
+                "operationId": "620741187b2f148c134001a6f2d0db83",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    },
+                    "409": {
+                        "description": "Конфлікт даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/categories/{id}": {
+            "get": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Переглянути запис",
+                "operationId": "940b5f4415271ab04ba873708af8d30d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Оновити запис",
+                "operationId": "1b92d0dc526711f165b873a3a82d9f37",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Художня література"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Опис категорії"
+                                    }
+                                },
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Видалити запис",
+                "operationId": "b5b983b12b5ab5e2418672987f51f806",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    },
+                    "409": {
+                        "description": "Конфлікт даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/book-copies/{id}": {
+            "get": {
+                "tags": [
+                    "BookCopies"
+                ],
+                "summary": "Переглянути запис",
+                "operationId": "bb040ca8843aaee87410f06eb0175fe5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "BookCopies"
+                ],
+                "summary": "Оновити запис",
+                "operationId": "d99dd0b781ddf54b9c6c4ede684a97f6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "book_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "inventory_number": {
+                                        "type": "string",
+                                        "example": "SW-001"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "available"
+                                    },
+                                    "location": {
+                                        "type": "string",
+                                        "example": "Полиця 1"
+                                    }
+                                },
+                                "required": [
+                                    "book_id",
+                                    "inventory_number",
+                                    "status",
+                                    "location"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "BookCopies"
+                ],
+                "summary": "Видалити запис",
+                "operationId": "0d304d7704ae4e7686ff47a2861128a6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    },
+                    "409": {
+                        "description": "Конфлікт даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/users/{id}": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Переглянути запис",
+                "operationId": "8c8248f00b792cf105e909662557cc3d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Оновити запис",
+                "operationId": "d54f8bc7cde4b9876aa1aaf93ac9c23b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Test User"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "test-swagger@example.com"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "reader"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "role",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Видалити запис",
+                "operationId": "15a864d6fd81a77e3a6270575c5ec914",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    },
+                    "409": {
+                        "description": "Конфлікт даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/loans/{id}": {
+            "get": {
+                "tags": [
+                    "Loans"
+                ],
+                "summary": "Переглянути запис",
+                "operationId": "4a3fba1a2803380e1005e2a8eada8fd4",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Loans"
+                ],
+                "summary": "Оновити запис",
+                "operationId": "57314801dc5c457d021b9e12ef9076a1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "user_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "book_copy_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "loan_date": {
+                                        "type": "string",
+                                        "example": "2026-12-02"
+                                    },
+                                    "due_date": {
+                                        "type": "string",
+                                        "example": "2026-12-16"
+                                    }
+                                },
+                                "required": [
+                                    "user_id",
+                                    "book_copy_id",
+                                    "loan_date",
+                                    "due_date"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Loans"
+                ],
+                "summary": "Видалити запис",
+                "operationId": "d02cb4d3dfce1052ec14b9b3be0c293c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    },
+                    "409": {
+                        "description": "Конфлікт даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/reservations/{id}": {
+            "get": {
+                "tags": [
+                    "Reservations"
+                ],
+                "summary": "Переглянути запис",
+                "operationId": "af7e2adfdda10e2e82ea963576a4de4f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Reservations"
+                ],
+                "summary": "Оновити запис",
+                "operationId": "daa354576802edb62182317aac24e6f2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "book_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "user_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "reservation_date": {
+                                        "type": "string",
+                                        "example": "2026-12-02"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "pending"
+                                    }
+                                },
+                                "required": [
+                                    "book_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Reservations"
+                ],
+                "summary": "Видалити запис",
+                "operationId": "66f152b73e6c24119b041b69d72776f3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Успішна операція"
+                    },
+                    "401": {
+                        "description": "Потрібна автентифікація"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Запис не знайдено"
+                    },
+                    "409": {
+                        "description": "Конфлікт даних"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Books",
+            "description": "Books"
+        },
+        {
+            "name": "Authors",
+            "description": "Authors"
+        },
+        {
+            "name": "Categories",
+            "description": "Categories"
+        },
+        {
+            "name": "BookCopies",
+            "description": "BookCopies"
+        },
+        {
+            "name": "Users",
+            "description": "Users"
+        },
+        {
+            "name": "Loans",
+            "description": "Loans"
+        },
+        {
+            "name": "Reservations",
+            "description": "Reservations"
+        }
+    ]
+}

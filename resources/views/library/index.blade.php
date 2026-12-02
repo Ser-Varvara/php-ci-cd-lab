@@ -1,15 +1,27 @@
-
 @extends('layouts.app')
 
 @section('title', $title)
 
 @section('content')
+    @php
+        $role = auth()->user()?->role;
+
+        $canManage = match ($entity) {
+            'users' => $role === 'admin',
+            default => $role === 'librarian',
+        };
+
+        $canCreate = $canManage
+            || ($entity === 'reservations' && $role === 'reader');
+    @endphp
     <h1 class="mb-4">{{ $title }}</h1>
 
-    <a href="/{{ $entity }}/create"
-       class="btn btn-success mb-3">
-        Додати запис
-    </a>
+    @if ($canCreate)
+        <a href="/{{ $entity }}/create"
+        class="btn btn-success mb-3">
+            Додати запис
+        </a>
+    @endif
 
     <div class="table-responsive">
         <table class="table table-bordered table-striped">
@@ -47,22 +59,24 @@
                                 Переглянути
                             </a>
 
-                            <a href="/{{ $entity }}/{{ $item->id }}/edit"
-                               class="btn btn-warning btn-sm">
-                                Редагувати
-                            </a>
+                            @if ($canManage)
+                                <a href="/{{ $entity }}/{{ $item->id }}/edit"
+                                class="btn btn-warning btn-sm">
+                                    Редагувати
+                                </a>
 
-                            <form method="POST"
-                                  action="/{{ $entity }}/{{ $item->id }}"
-                                  class="d-inline"
-                                  onsubmit="return confirm('Видалити запис?')">
-                                @csrf
-                                @method('DELETE')
+                                <form method="POST"
+                                    action="/{{ $entity }}/{{ $item->id }}"
+                                    class="d-inline"
+                                    onsubmit="return confirm('Видалити запис?')">
+                                    @csrf
+                                    @method('DELETE')
 
-                                <button class="btn btn-danger btn-sm">
-                                    Видалити
-                                </button>
-                            </form>
+                                    <button class="btn btn-danger btn-sm">
+                                        Видалити
+                                    </button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -75,4 +89,6 @@
             </tbody>
         </table>
     </div>
+
+    {{ $items->links('pagination::bootstrap-5') }}
 @endsection
