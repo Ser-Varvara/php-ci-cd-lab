@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Policies\LibraryPolicy;
+use App\Services\LibraryService;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,6 +18,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Route::bind('libraryRecord', function ($value, $route) {
+            $model = app(LibraryService::class)->model(
+                $route->defaults['entity']
+            );
+
+            return $model::findOrFail($value);
+        });
+
         URL::forceRootUrl(config('app.url'));
         if (env('CODESPACES') === 'true' || env('CODESPACES') === true) {
             URL::forceScheme('https');
