@@ -98,7 +98,11 @@ class LibraryController extends Controller
                 'reader' => User::whereKey(auth()->id())->pluck('name', 'id'),
                 default => collect(),
             },
-            'book_copy_id' => BookCopy::pluck('inventory_number', 'id'),
+            'book_copy_id' => BookCopy::with('book')->get()->mapWithKeys(
+                fn ($copy) => [
+                    $copy->id => $copy->book?->title.' · '.$copy->inventory_number,
+                ]
+            ),
             'role' => [
                 'reader' => 'Читач',
                 'librarian' => 'Бібліотекар',
@@ -114,6 +118,7 @@ class LibraryController extends Controller
                     'pending' => 'Очікує',
                     'confirmed' => 'Підтверджено',
                     'cancelled' => 'Скасовано',
+                    'completed' => 'Завершено',
                 ],
         ];
     }
@@ -125,7 +130,17 @@ class LibraryController extends Controller
         $this->checkAccess($entity);
         [$model, $title, $fields] = $this->config($entity);
 
-        $query = $this->libraryService->query($entity, auth()->user());
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:100',
+            'status' => 'nullable|string|max:30',
+            'role' => 'nullable|in:admin,librarian,reader',
+        ]);
+
+        $query = $this->libraryService->filter(
+            $this->libraryService->query($entity, auth()->user()),
+            $entity,
+            $filters
+        );
 
         $items = $query->orderBy('id')
             ->paginate(5)
@@ -152,12 +167,12 @@ class LibraryController extends Controller
 
         $books = null;
 
-        if ($entity === 'categories') {
+        if (in_array($entity, ['categories', 'authors'], true)) {
             $books = $item->books()
                 ->with('authors')
                 ->orderBy('id')
                 ->paginate(5)
-                ->withPath('/categories/'.$item->id)
+                ->withPath('/'.$entity.'/'.$item->id)
                 ->withQueryString();
         }
 
@@ -175,6 +190,17 @@ class LibraryController extends Controller
 
         $item = new $model;
         $options = $this->options($entity);
+
+        if ($entity === 'loans') {
+            $options['book_copy_id'] = BookCopy::with('book')
+                ->where('status', 'available')
+                ->whereDoesntHave('loans', fn ($query) => $query->whereNull('return_date')
+                )
+                ->get()
+                ->mapWithKeys(fn ($copy) => [
+                    $copy->id => $copy->book?->title.' · '.$copy->inventory_number,
+                ]);
+        }
 
         return view('library.create', compact(
             'entity', 'title', 'fields', 'item', 'options'
@@ -223,12 +249,50 @@ class LibraryController extends Controller
 
         $item = $request->route('libraryRecord');
 
-        $this->libraryService->update(
-            $entity, $item, $request->validated()
-        );
+        try {
+            $this->libraryService->update(
+                $entity, $item, $request->validated()
+            );
+        } catch (DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
 
         return redirect('/'.$entity)
             ->with('success', 'Запис успішно оновлено!');
+    }
+
+    public function requestReturn(Request $request, Loan $loan)
+    {
+        abort_unless($request->user()->role === 'reader', 403);
+
+        $this->authorize('library.view', ['loans', $loan]);
+
+        try {
+            $this->libraryService->requestReturn(
+                $loan,
+                $request->user()
+            );
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with(
+            'success',
+            'Запит на повернення надіслано бібліотекарю!'
+        );
+    }
+
+    public function returnLoan(Loan $loan)
+    {
+        $this->authorize('library.manage', ['loans']);
+
+        try {
+            $this->libraryService->returnLoan($loan);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'Книгу успішно повернено!');
     }
 
     public function destroy(Request $request)

@@ -23,6 +23,17 @@ class BookController extends Controller
         private readonly BookService $bookService
     ) {}
 
+    public function suggestions(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'q' => 'nullable|string|max:100',
+        ]);
+
+        return response()->json(
+            $this->bookService->suggestions($validated['q'] ?? '')
+        );
+    }
+
     public function index(Request $request): View|JsonResponse
     {
         $categoryId = $request->filled('category_id')
@@ -41,6 +52,7 @@ class BookController extends Controller
         $books = $this->bookService
             ->getPaginatedList(
                 categoryId: $categoryId,
+                perPage: $request->query('view', auth()->user()?->role === 'librarian' || auth()->user()?->role === 'admin' ? 'table' : 'grid') === 'table' ? 5 : 12,
                 title: $request->input('title'),
                 authorId: $request->filled('author_id')
                     ? $request->integer('author_id') : null,

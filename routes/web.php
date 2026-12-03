@@ -3,11 +3,14 @@
 use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\SentryTestController;
 use App\Http\Controllers\Web\BookController;
+use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LibraryController;
+use App\Http\Controllers\Web\ReaderController;
+use App\Http\Controllers\Web\ReservationController;
 use App\Http\Controllers\Web\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', DashboardController::class)->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [WebAuthController::class, 'showLoginForm'])->name('login');
@@ -61,3 +64,35 @@ foreach (['authors', 'categories', 'book-copies', 'users', 'loans', 'reservation
 Route::get('/sentry-test', SentryTestController::class)
     ->middleware('auth')
     ->name('sentry.test');
+
+Route::get('/book-suggestions', [BookController::class, 'suggestions'])
+    ->middleware('throttle:120,1')
+    ->name('books.suggestions');
+
+Route::post('/loans/{loan}/return', [LibraryController::class, 'returnLoan'])
+    ->middleware('auth')
+    ->name('loans.return');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/reservations/{reservation}/confirm',
+        [ReservationController::class, 'confirm'])
+        ->name('reservations.confirm');
+
+    Route::post('/reservations/{reservation}/cancel',
+        [ReservationController::class, 'cancel'])
+        ->name('reservations.cancel');
+
+    Route::post('/reservations/{reservation}/fulfill',
+        [ReservationController::class, 'fulfill'])
+        ->name('reservations.fulfill');
+});
+
+Route::get('/my-account',
+    ReaderController::class)
+    ->middleware('auth')
+    ->name('reader.account');
+
+Route::post('/loans/{loan}/request-return',
+    [LibraryController::class, 'requestReturn'])
+    ->middleware('auth')
+    ->name('loans.requestReturn');

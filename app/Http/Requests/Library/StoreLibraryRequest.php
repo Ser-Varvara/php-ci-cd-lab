@@ -75,7 +75,7 @@ class StoreLibraryRequest extends FormRequest
                 'user_id' => 'required|exists:users,id',
                 'book_id' => 'required|exists:books,id',
                 'reservation_date' => 'required|date',
-                'status' => 'required|in:pending,confirmed,cancelled',
+                'status' => 'required|in:pending,confirmed,cancelled,completed',
             ],
         };
     }

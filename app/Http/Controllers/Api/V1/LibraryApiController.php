@@ -266,11 +266,17 @@ class LibraryApiController extends Controller
 
         $item = $request->route('libraryRecord');
 
-        return new LibraryResource(
-            $this->libraryService->update(
-                $entity, $item, $request->validated()
-            )
-        );
+        try {
+            return new LibraryResource(
+                $this->libraryService->update(
+                    $entity, $item, $request->validated()
+                )
+            );
+        } catch (DomainException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 409);
+        }
     }
 
     #[OA\Delete(

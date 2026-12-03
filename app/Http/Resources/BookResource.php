@@ -18,6 +18,7 @@ class BookResource extends JsonResource
             'year' => $this->year,
             'description' => $this->description,
             'owner_id' => $this->user_id,
+            'free_copies_count' => $this->free_copies_count,
 
             'category' => $this->whenLoaded('category', fn () => [
                 'id' => $this->category->id,

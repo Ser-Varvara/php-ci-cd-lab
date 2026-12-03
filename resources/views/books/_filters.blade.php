@@ -1,12 +1,24 @@
 
 <form method="GET" action="{{ route('books.index') }}" class="mb-4">
+    <input type="hidden" name="view" value="{{ $catalogView }}">
     <div class="row g-2">
         <div class="col-md-3">
             <label class="form-label">Назва книги</label>
-            <input type="text" name="title"
-                   class="form-control"
-                   value="{{ request('title') }}"
-                   placeholder="Введіть назву">
+            <div class="position-relative">
+                <input type="text"
+                       name="title"
+                       id="book-search"
+                       class="form-control"
+                       value="{{ request('title') }}"
+                       placeholder="Введіть назву книги"
+                       maxlength="100"
+                       autocomplete="off"
+                       data-suggestions-url="{{ route('books.suggestions', [], false) }}">
+
+                <div id="book-suggestions"
+                     class="book-suggestions d-none">
+                </div>
+            </div>
         </div>
 
         <div class="col-md-3">
@@ -48,11 +60,13 @@
     </div>
 
     <button type="submit" class="btn btn-primary mt-3">
-        Фільтрувати
+        Знайти
     </button>
 
-    <a href="{{ route('books.index') }}"
+    <a href="{{ route('books.index', ['view' => $catalogView]) }}"
        class="btn btn-secondary mt-3">
         Скинути фільтри
     </a>
 </form>
+
+<script src="{{ asset('js/book-search.js') }}" defer></script>
