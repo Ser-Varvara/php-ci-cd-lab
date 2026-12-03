@@ -1,58 +1,87 @@
+<aside class="library-sidebar">
+    <a class="library-brand" href="{{ route('home') }}">
+        <i class="bi bi-book-half"></i>
+        Biblioteca
+    </a>
 
-<nav class="navbar navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="{{ url('/') }}">
-            Бібліотечна система
+    <div class="sidebar-heading">БІБЛІОТЕКА</div>
+
+    <nav class="navbar-nav">
+        <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
+           href="{{ route('home') }}">
+            <i class="bi bi-grid"></i>
+            Огляд
         </a>
 
-        <div class="navbar-nav flex-row flex-wrap gap-3">
-            <a class="nav-link" href="{{ route('books.index') }}">Книги</a>
-            <a class="nav-link" href="{{ url('/authors') }}">Автори</a>
-            <a class="nav-link" href="{{ url('/categories') }}">Категорії</a>
-            @auth
-                <a class="nav-link" href="{{ url('/book-copies') }}">
-                    Примірники
+        <a class="nav-link {{ request()->is('books*') ? 'active' : '' }}"
+           href="{{ route('books.index') }}">
+            <i class="bi bi-book"></i>
+            Книги
+        </a>
+
+        @foreach ([
+            ['authors', 'Автори', 'person-lines-fill'],
+            ['categories', 'Категорії', 'collection'],
+            ['book-copies', 'Примірники', 'journal-bookmark'],
+            ['users', 'Користувачі', 'people'],
+            ['loans', 'Видачі', 'arrow-left-right'],
+            ['reservations', 'Бронювання', 'bookmark-star'],
+        ] as [$entity, $label, $icon])
+            @can('library.viewAny', $entity)
+                <a class="nav-link {{ request()->is($entity.'*') ? 'active' : '' }}"
+                   href="{{ url('/'.$entity) }}">
+                    <i class="bi bi-{{ $icon }}"></i>
+                    {{ auth()->user()?->role === 'reader'
+        ? match ($entity) {
+            'loans' => 'Мої книги',
+            'reservations' => 'Мої бронювання',
+            default => $label,
+        }
+        : $label }}
                 </a>
+            @endcan
+        @endforeach
+    </nav>
 
-                @if(auth()->user()->role === 'admin')
-                    <a class="nav-link" href="{{ url('/users') }}">
-                        Користувачі
-                    </a>
-                @endif
+    <div class="sidebar-heading mt-4">ОБЛІКОВИЙ ЗАПИС</div>
 
-                <a class="nav-link" href="{{ route('loans.index') }}">
-                    Видачі
+    <nav class="navbar-nav">
+        @guest
+            <a class="nav-link" href="{{ route('login') }}">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Увійти
+            </a>
+
+            <a class="nav-link" href="{{ route('register') }}">
+                <i class="bi bi-person-plus"></i>
+                Реєстрація
+            </a>
+        @endguest
+
+        @auth
+            @if (auth()->user()->role === 'reader')
+                <a class="nav-link {{ request()->routeIs('reader.account') ? 'active' : '' }}"
+                   href="/my-account">
+                    <i class="bi bi-person-circle"></i>
+                    Особистий кабінет
                 </a>
+            @endif
 
-                <a class="nav-link" href="{{ url('/reservations') }}">
-                    Бронювання
-                </a>
-            @endauth
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button class="nav-link border-0 bg-transparent w-100"
+                        type="submit">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Вийти
+                </button>
+            </form>
+        @endauth
+    </nav>
 
-            @guest
-                <a class="nav-link" href="{{ route('login') }}">
-                    Увійти
-                </a>
-
-                <a class="nav-link" href="{{ route('register') }}">
-                    Реєстрація
-                </a>
-            @endguest
-
-            @auth
-                <span class="nav-link text-info">
-                    {{ auth()->user()->name }}
-                    ({{ auth()->user()->role }})
-                </span>
-
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-
-                    <button type="submit" class="btn btn-outline-light">
-                        Вийти
-                    </button>
-                </form>
-            @endauth
-        </div>
+    <div class="mt-auto pt-4 px-2">
+        <small style="color: #94a3b8">
+            Автоматизована бібліотечна система
+            <br>© 2026 Biblioteca
+        </small>
     </div>
-</nav>
+</aside>

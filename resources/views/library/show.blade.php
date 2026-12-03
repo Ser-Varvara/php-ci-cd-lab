@@ -26,14 +26,14 @@
         </div>
     </div>
 
-    @if ($entity === 'categories')
-        <h2 class="mb-3">Книги цієї категорії</h2>
+    @if (in_array($entity, ['categories', 'authors']))
+        <h2 class="mb-3">{{ $entity === 'authors' ? 'Книги цього автора' : 'Книги цієї категорії' }}</h2>
 
         <div class="table-responsive">
             <table class="table table-bordered table-striped">
                 <thead class="table-dark">
                     <tr>
-                        <th>ID</th>
+                        <th>№</th>
                         <th>Назва</th>
                         <th>ISBN</th>
                         <th>Рік видання</th>
@@ -45,7 +45,7 @@
                 <tbody>
                     @forelse ($books as $book)
                         <tr>
-                            <td>{{ $book->id }}</td>
+                            <td>{{ $books->firstItem() + $loop->index }}</td>
                             <td>{{ $book->title }}</td>
                             <td>{{ $book->isbn }}</td>
                             <td>{{ $book->year }}</td>
@@ -65,7 +65,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center">
-                                У цій категорії немає книг
+                                Книг не знайдено
                             </td>
                         </tr>
                     @endforelse

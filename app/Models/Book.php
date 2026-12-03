@@ -18,6 +18,17 @@ class Book extends Model
         'user_id',
     ];
 
+    public function getFreeCopiesCountAttribute(): int
+    {
+        $available = $this->attributes['available_copies_count']
+            ?? $this->copies()->where('status', 'available')->count();
+
+        $confirmed = $this->attributes['confirmed_reservations_count']
+            ?? $this->reservations()->where('status', 'confirmed')->count();
+
+        return max(0, (int) $available - (int) $confirmed);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -15,6 +15,11 @@ class BookService
     public function getBooks(?int $categoryId = null): Collection
     {
         return Book::with(['category', 'authors'])
+            ->withCount([
+                'copies',
+                'copies as available_copies_count' => fn ($query) => $query->where('status', 'available'),
+                'reservations as confirmed_reservations_count' => fn ($query) => $query->where('status', 'confirmed'),
+            ])
             ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
             ->get();
     }
@@ -27,12 +32,62 @@ class BookService
         ?int $year = null
     ): LengthAwarePaginator {
         return Book::with(['category', 'authors'])
+            ->withCount([
+                'copies',
+                'copies as available_copies_count' => fn ($query) => $query->where('status', 'available'),
+                'reservations as confirmed_reservations_count' => fn ($query) => $query->where('status', 'confirmed'),
+            ])
             ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
-            ->when($title, fn ($query) => $query->where('title', 'like', '%'.$title.'%'))
+            ->when($title, fn ($query) => $this->applyTitleSearch($query, $title))
             ->when($authorId, fn ($query) => $query->whereHas('authors', fn ($q) => $q->where('authors.id', $authorId)))
             ->when($year, fn ($query) => $query->where('year', $year))
             ->orderBy('id')
             ->paginate($perPage);
+    }
+
+    private function applyTitleSearch($query, string $title): void
+    {
+        $words = preg_split('/\\s+/u', trim(mb_strtolower($title)), -1, PREG_SPLIT_NO_EMPTY);
+
+        $ids = Book::query()->select(['id', 'title'])->get()
+            ->filter(function (Book $book) use ($words): bool {
+                $name = mb_strtolower($book->title);
+
+                foreach ($words as $word) {
+                    if (! str_contains($name, $word)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            })->pluck('id');
+
+        $query->whereIn('id', $ids);
+    }
+
+    public function suggestions(string $title): array
+    {
+        if (mb_strlen(trim($title)) < 2) {
+            return [];
+        }
+
+        $query = Book::query()->with('authors')
+            ->withCount([
+                'copies as available_copies_count' => fn ($q) => $q->where('status', 'available'),
+                'reservations as confirmed_reservations_count' => fn ($query) => $query->where('status', 'confirmed'),
+            ]);
+
+        $this->applyTitleSearch($query, $title);
+
+        return $query->orderBy('title')->limit(8)->get()
+            ->map(fn (Book $book) => [
+                'id' => $book->id,
+                'title' => $book->title,
+                'authors' => $book->authors->map(
+                    fn ($author) => $author->first_name.' '.$author->last_name
+                )->implode(', '),
+                'available' => $book->free_copies_count,
+            ])->all();
     }
 
     public function createBook(array $data): Book
