@@ -3,64 +3,47 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookApiController;
 use App\Http\Controllers\Api\V1\LibraryApiController;
+use App\Http\Controllers\HealthCheckController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->name('api.v1.')->group(function () {
-    Route::post('/register', [AuthController::class, 'register'])
-        ->name('register');
+Route::get('/health', HealthCheckController::class)->name('api.health');
 
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login');
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::post('/register', [AuthController::class, 'register'])->name('register');
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
+
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->middleware('auth:sanctum')->name('logout');
 
     Route::apiResource('books', BookApiController::class)
         ->only(['index', 'show']);
 
-    foreach (['authors', 'categories'] as $entity) {
-        Route::get('/'.$entity, [LibraryApiController::class, 'index'])
-            ->defaults('entity', $entity)
-            ->name($entity.'.index');
+    Route::apiResource('books', BookApiController::class)
+        ->except(['index', 'show'])
+        ->middleware('auth:sanctum');
 
-        Route::get('/'.$entity.'/{id}', [LibraryApiController::class, 'show'])
-            ->defaults('entity', $entity)
-            ->whereNumber('id')
-            ->name($entity.'.show');
+    foreach (['authors', 'categories', 'book-copies', 'users', 'loans', 'reservations'] as $entity) {
+        $read = Route::apiResource($entity, LibraryApiController::class)
+            ->parameters([$entity => 'libraryRecord'])
+            ->only(['index', 'show']);
+
+        if (! in_array($entity, ['authors', 'categories'], true)) {
+            $read->middleware('auth:sanctum');
+        }
+
+        foreach ($read->register() as $route) {
+            $route->defaults('entity', $entity);
+            $route->whereNumber('libraryRecord');
+        }
+
+        $write = Route::apiResource($entity, LibraryApiController::class)
+            ->parameters([$entity => 'libraryRecord'])
+            ->except(['index', 'show'])
+            ->middleware('auth:sanctum');
+
+        foreach ($write->register() as $route) {
+            $route->defaults('entity', $entity);
+            $route->whereNumber('libraryRecord');
+        }
     }
-
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::post('/logout', [AuthController::class, 'logout'])
-            ->name('logout');
-
-        Route::apiResource('books', BookApiController::class)
-            ->only(['store', 'update', 'destroy']);
-
-        foreach (['book-copies', 'users', 'loans', 'reservations'] as $entity) {
-            Route::get('/'.$entity, [LibraryApiController::class, 'index'])
-                ->defaults('entity', $entity)
-                ->name($entity.'.index');
-
-            Route::get('/'.$entity.'/{id}', [LibraryApiController::class, 'show'])
-                ->defaults('entity', $entity)
-                ->whereNumber('id')
-                ->name($entity.'.show');
-        }
-
-        foreach ([
-            'authors', 'categories', 'book-copies',
-            'users', 'loans', 'reservations',
-        ] as $entity) {
-            Route::post('/'.$entity, [LibraryApiController::class, 'store'])
-                ->defaults('entity', $entity)
-                ->name($entity.'.store');
-
-            Route::put('/'.$entity.'/{id}', [LibraryApiController::class, 'update'])
-                ->defaults('entity', $entity)
-                ->whereNumber('id')
-                ->name($entity.'.update');
-
-            Route::delete('/'.$entity.'/{id}', [LibraryApiController::class, 'destroy'])
-                ->defaults('entity', $entity)
-                ->whereNumber('id')
-                ->name($entity.'.destroy');
-        }
-    });
 });

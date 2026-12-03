@@ -32,4 +32,6 @@ jobs:
         run: ./vendor/bin/pint --test
 
       - name: Run Application Tests
+        env:
+          SENTRY_LARAVEL_DSN: ""
         run: php artisan test

@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Web;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Book\StoreBookRequest;
+use App\Http\Requests\Book\UpdateBookRequest;
 use App\Http\Resources\BookResource;
 use App\Models\Author;
 use App\Models\Book;
@@ -12,7 +15,6 @@ use App\Services\BookService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BookController extends Controller
@@ -56,19 +58,10 @@ class BookController extends Controller
         ));
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreBookRequest $request): JsonResponse
     {
         $this->authorize('create', Book::class);
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'isbn' => ['required', 'string', 'unique:books,isbn'],
-            'publicationYear' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-        ]);
-
-        $validated['year'] = $validated['publicationYear'];
-        unset($validated['publicationYear']);
+        $validated = $request->validated();
 
         $validated['user_id'] = auth()->id();
 
@@ -106,18 +99,10 @@ class BookController extends Controller
         ));
     }
 
-    public function storeForm(Request $request): RedirectResponse
+    public function storeForm(StoreBookRequest $request): RedirectResponse
     {
         $this->authorize('create', Book::class);
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'isbn' => ['required', 'string', 'unique:books,isbn'],
-            'year' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'authors' => ['required', 'array'],
-            'authors.*' => ['exists:authors,id'],
-        ]);
+        $validated = $request->validated();
 
         $validated['user_id'] = auth()->id();
 
@@ -138,18 +123,10 @@ class BookController extends Controller
         ));
     }
 
-    public function update(Request $request, Book $book): RedirectResponse
+    public function update(UpdateBookRequest $request, Book $book): RedirectResponse
     {
         $this->authorize('update', $book);
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'isbn' => ['required', 'string', Rule::unique('books')->ignore($book->id)],
-            'year' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'authors' => ['required', 'array'],
-            'authors.*' => ['exists:authors,id'],
-        ]);
+        $validated = $request->validated();
 
         $this->bookService->updateBook($book, $validated);
 

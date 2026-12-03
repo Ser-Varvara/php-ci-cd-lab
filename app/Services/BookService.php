@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Jobs\SendBookCreatedNotificationJob;
 use App\Models\Book;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,7 +37,7 @@ class BookService
 
     public function createBook(array $data): Book
     {
-        return DB::transaction(function () use ($data): Book {
+        $book = DB::transaction(function () use ($data): Book {
             $authors = $data['authors'] ?? [];
             unset($data['authors']);
 
@@ -45,6 +46,10 @@ class BookService
 
             return $book->load(['category', 'authors']);
         });
+
+        SendBookCreatedNotificationJob::dispatch($book->id)->afterCommit();
+
+        return $book;
     }
 
     public function updateBook(Book $book, array $data): Book
@@ -72,5 +77,16 @@ class BookService
 
             return (bool) $book->delete();
         });
+    }
+
+    public function calculatePenalty(int $days, float $rate): float
+    {
+        if ($days < 0 || $rate < 0) {
+            throw new \InvalidArgumentException(
+                'Кількість днів і ставка не можуть бути від’ємними.'
+            );
+        }
+
+        return round($days * $rate, 2);
     }
 }
